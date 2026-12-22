@@ -333,6 +333,11 @@ function applyStaticStrings() {
 function defaultView(variable) {
   if (VARIABLE_META[variable].sexScope === "women") return "women";
   if (variable === "uczelnie") return "shareMen";
+  // KRS is a Rynek pracy variable but reads like a Polityka one: the raw
+  // k-m gap in owner headcounts just tracks how big a county's economy is
+  // (Warszawa alone is -45 842), where the share of women among owners is
+  // the comparable number across all 380.
+  if (variable === "krs") return "shareWomen";
   return VARIABLE_META[variable].topic === "polityka" ? "shareWomen" : "diff";
 }
 

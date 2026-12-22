@@ -1,0 +1,6 @@
+Dane opracował Paweł Charasz (Chinese University of Hong Kong, Shenzhen).
+
+Data for 2023 only.
+
+Jedna zmienna liczy proporcję kobiet wśród właścicieli każdej firmy, a następnie średnią dla powiatu (czyli daje każdej firmie, z małą lub dużą liczbą właścicieli, taką samą wagę).
+Druga bezpośrednio liczy proporcję kobiet wśród właścicieli w powiecie (ale duplikuje przedsiębiorców, którzy są właścicielami firm w więcej niż jednym powiecie).
