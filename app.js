@@ -337,7 +337,7 @@ function defaultView(variable) {
   // k-m gap in owner headcounts just tracks how big a county's economy is
   // (Warszawa alone is -45 842), where the share of women among owners is
   // the comparable number across all 380.
-  if (variable === "krs") return "shareWomen";
+  if (variable === "krs_wlasciciele" || variable === "krs_zarzady") return "shareWomen";
   return VARIABLE_META[variable].topic === "polityka" ? "shareWomen" : "diff";
 }
 

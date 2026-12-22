@@ -1161,35 +1161,59 @@ const VARIABLE_META = {
     ],
     sharesMeaningful: true,
   },
-  krs: {
-    label: "Właściciele i zarządy spółek (KRS)",
+  krs_wlasciciele: {
+    label: "Właściciele spółek",
     unit: "osób",
     topic: "rynek_pracy",
     file: "data/krs.json",
     agegroupLabel: "Rola",
     meaning:
-      "Udział kobiet wśród właścicieli i członków zarządów spółek zarejestrowanych w Krajowym " +
-      "Rejestrze Sądowym, stan na 2023 r.\n" +
-      "\"Liczba osób\" to liczba właścicieli (albo członków zarządu) w powiecie – widok \"% kobiet\" " +
-      "pokazuje wtedy udział kobiet wśród wszystkich tych osób, przy czym osoba powiązana ze " +
-      "spółkami w kilku powiatach liczy się w każdym z nich. \"Średni udział w firmie\" to średnia z " +
-      "udziałów kobiet w poszczególnych spółkach, więc każda spółka waży tyle samo niezależnie od " +
-      "liczby właścicieli.\n" +
+      "Udział kobiet wśród właścicieli spółek zarejestrowanych w Krajowym Rejestrze Sądowym, stan " +
+      "na 2023 r.\n" +
+      "\"Wszystkie osoby\" to liczba właścicieli w powiecie – widok \"% kobiet\" pokazuje wtedy udział " +
+      "kobiet wśród wszystkich tych osób, przy czym osoba powiązana z firmami w kilku powiatach " +
+      "liczy się w każdym z nich. \"Średnio w firmie\" to średnia z udziałów kobiet w " +
+      "poszczególnych firmach, więc każda firma waży tyle samo niezależnie od liczby właścicieli.\n" +
       "Dane obejmują spółki wpisane do KRS, a więc nie jednoosobową działalność gospodarczą.",
     source: "Krajowy Rejestr Sądowy (KRS), opracowanie: Paweł Charasz (Chinese University of Hong Kong, Shenzhen)",
     accessNote:
       "Zestawienie dla powiatów za 2023 r. przekazane jako plik Stata " +
       "data/KRS/kobiety_przedsiębiorcy_krs.dta. Konwersja: etl/convert_krs.py.",
     levels: [{ key: "powiat", label: "Powiat" }],
-    ageGroups: [
-      { key: "wlasciciele", label: "Właściciele" },
-      { key: "zarzady", label: "Członkowie zarządu" },
-    ],
+    ageGroups: [{ key: "wlasciciele", label: "Właściciele" }],
     measures: [
-      { key: "liczba", label: "Liczba osób", unit: "osób" },
+      { key: "liczba", label: "Wszystkie osoby", unit: "osób" },
       // Ogółem would be a constant 100 (the two sexes' mean firm shares sum
       // to 1 by construction), so it is disabled rather than shown.
-      { key: "sredni_udzial", label: "Średni udział w firmie", unit: "%", hasTotal: false },
+      { key: "sredni_udzial", label: "Średnio w firmie", unit: "%", hasTotal: false },
+    ],
+    sharesMeaningful: true,
+  },
+  krs_zarzady: {
+    label: "Członkowie zarządów spółek",
+    unit: "osób",
+    topic: "rynek_pracy",
+    file: "data/krs.json",
+    agegroupLabel: "Rola",
+    meaning:
+      "Udział kobiet wśród członków zarządów spółek zarejestrowanych w Krajowym Rejestrze Sądowym, stan " +
+      "na 2023 r.\n" +
+      "\"Wszystkie osoby\" to liczba członków zarządów w powiecie – widok \"% kobiet\" pokazuje wtedy udział " +
+      "kobiet wśród wszystkich tych osób, przy czym osoba powiązana z firmami w kilku powiatach " +
+      "liczy się w każdym z nich. \"Średnio w firmie\" to średnia z udziałów kobiet w " +
+      "poszczególnych firmach, więc każda firma waży tyle samo niezależnie od liczby członków zarządów.\n" +
+      "Dane obejmują spółki wpisane do KRS, a więc nie jednoosobową działalność gospodarczą.",
+    source: "Krajowy Rejestr Sądowy (KRS), opracowanie: Paweł Charasz (Chinese University of Hong Kong, Shenzhen)",
+    accessNote:
+      "Zestawienie dla powiatów za 2023 r. przekazane jako plik Stata " +
+      "data/KRS/kobiety_przedsiębiorcy_krs.dta. Konwersja: etl/convert_krs.py.",
+    levels: [{ key: "powiat", label: "Powiat" }],
+    ageGroups: [{ key: "zarzady", label: "Członkowie zarządu" }],
+    measures: [
+      { key: "liczba", label: "Wszystkie osoby", unit: "osób" },
+      // Ogółem would be a constant 100 (the two sexes' mean firm shares sum
+      // to 1 by construction), so it is disabled rather than shown.
+      { key: "sredni_udzial", label: "Średnio w firmie", unit: "%", hasTotal: false },
     ],
     sharesMeaningful: true,
   },

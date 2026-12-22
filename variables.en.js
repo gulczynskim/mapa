@@ -924,30 +924,50 @@ const VARIABLE_META_EN = {
       zaswiadczenia_na_pracujacego: { label: "Certificates per employed person", unit: "certificates" },
     },
   },
-  krs: {
-    label: "Company owners and board members (KRS)",
+  krs_wlasciciele: {
+    label: "Company owners",
     unit: "people",
     agegroupLabel: "Role",
     meaning:
-      "Share of women among owners and management board members of companies registered in the " +
-      "National Court Register (KRS), as of 2023.\n" +
-      "\"Number of people\" is the number of owners (or board members) in the county -- the " +
-      "\"% women\" view then shows the share of women among all of them, with a person linked to " +
-      "companies in several counties counted in each. \"Average share within a company\" is the mean " +
-      "of the female shares across individual companies, so every company carries the same weight " +
-      "regardless of how many owners it has.\n" +
+      "Share of women among owners of companies registered in the National Court Register (KRS), " +
+      "as of 2023.\n" +
+      "\"All individuals\" is the number of owners in the county -- the \"% women\" view then " +
+      "shows the share of women among all of them, with a person linked to companies in several " +
+      "counties counted in each. \"Average within a company\" is the mean of the female " +
+      "shares across individual companies, so every company carries the same weight regardless of " +
+      "how many owners it has.\n" +
       "The data covers companies entered in the KRS, so not sole proprietorships.",
     source: "National Court Register (KRS), compiled by Paweł Charasz (Chinese University of Hong Kong, Shenzhen)",
     accessNote:
       "County-level figures for 2023 supplied as the Stata file " +
       "data/KRS/kobiety_przedsiębiorcy_krs.dta. Conversion: etl/convert_krs.py.",
-    ageGroups: {
-      wlasciciele: "Owners",
-      zarzady: "Management board members",
-    },
+    ageGroups: { wlasciciele: "Owners" },
     measures: {
-      liczba: { label: "Number of people", unit: "people" },
-      sredni_udzial: { label: "Average share within a company", unit: "%" },
+      liczba: { label: "All individuals", unit: "people" },
+      sredni_udzial: { label: "Average within a company", unit: "%" },
+    },
+  },
+  krs_zarzady: {
+    label: "Company management board members",
+    unit: "people",
+    agegroupLabel: "Role",
+    meaning:
+      "Share of women among management board members of companies registered in the National Court Register (KRS), " +
+      "as of 2023.\n" +
+      "\"All individuals\" is the number of management board members in the county -- the \"% women\" view then " +
+      "shows the share of women among all of them, with a person linked to companies in several " +
+      "counties counted in each. \"Average within a company\" is the mean of the female " +
+      "shares across individual companies, so every company carries the same weight regardless of " +
+      "how many management board members it has.\n" +
+      "The data covers companies entered in the KRS, so not sole proprietorships.",
+    source: "National Court Register (KRS), compiled by Paweł Charasz (Chinese University of Hong Kong, Shenzhen)",
+    accessNote:
+      "County-level figures for 2023 supplied as the Stata file " +
+      "data/KRS/kobiety_przedsiębiorcy_krs.dta. Conversion: etl/convert_krs.py.",
+    ageGroups: { zarzady: "Management board members" },
+    measures: {
+      liczba: { label: "All individuals", unit: "people" },
+      sredni_udzial: { label: "Average within a company", unit: "%" },
     },
   },
 };
