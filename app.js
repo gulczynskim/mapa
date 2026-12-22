@@ -3083,7 +3083,29 @@ function isRateMeasure(measure) {
 // isRateMeasure) can't drift between call sites the way three independent
 // copies of this expression eventually would. Named distinctly from the
 // local `sharesOk` variable each of those call sites assigns its result to.
+// The opposite special case to isRateMeasure's "_udzial": a measure whose k
+// and m are complementary shares of ONE whole, summing to 100 (KRS's
+// "Średnio w spółce" -- the mean female share across a county's companies,
+// with the male share being its mirror image). Two consequences, both
+// handled below:
+//   - %kobiet/%mężczyzn ARE meaningful here, despite the "_udzial" suffix
+//     isRateMeasure matches. szkolnictwo_ponadpodstawowe's "_udzial" is the
+//     case that suffix was written for -- there k and m are shares of two
+//     DIFFERENT wholes (boys in technika as a share of all boys, girls as a
+//     share of all girls), so k+m is not 100 and k/(k+m) means nothing.
+//   - Kobiety/Mężczyźni are then redundant with them: k/(k+m)*100 reduces to
+//     k exactly, so "Kobiety" and "% kobiet" paint the identical map. Only
+//     the latter's label says the number is a percentage (the legend prints
+//     bare numbers for every view), so offer that one and drop the pair that
+//     reads as an unlabelled count.
+// Różnica/Proporcje stay available -- k-m and k/m are genuinely different
+// numbers from k, unlike the two sequential views.
+function isComplementaryShareMeasure(meta, measure) {
+  return meta.measures.find((o) => o.key === measure)?.complementaryShares === true;
+}
+
 function canShowShares(meta, measure) {
+  if (isComplementaryShareMeasure(meta, measure)) return true;
   return meta.sharesMeaningful === true && !isRateMeasure(measure);
 }
 
@@ -3121,13 +3143,17 @@ function applicableViewKeys(variable, meta, ageGroup, measure) {
   const womenOnly = sexScopeFor(meta, ageGroup) === "women";
   const sexOk = hasSexData(variable);
   const binaryOk = !isBinaryMeasure(meta, measure);
+  // Superseded by shareWomen/shareMen, which show the same numbers with a
+  // label that says they are percentages -- see isComplementaryShareMeasure.
+  const valueIsShare = isComplementaryShareMeasure(meta, measure);
   return Object.keys(VIEWS).filter((key) => {
     if (key === "total") return totalOk && !womenOnly;
     // A one-sex slice makes these constant (100% / 0%) rather than
     // informative, so they go off with the rest of the comparisons.
     if (key === "shareWomen" || key === "shareMen") return sharesOk && !womenOnly;
-    if (key === "women") return sexOk;
-    if (key === "men" || key === "diff") return sexOk && !womenOnly;
+    if (key === "women") return sexOk && !valueIsShare;
+    if (key === "men") return sexOk && !womenOnly && !valueIsShare;
+    if (key === "diff") return sexOk && !womenOnly;
     if (key === "ratio" || key === "ratioInverse") return sexOk && !womenOnly && binaryOk;
     return true;
   });
@@ -3284,14 +3310,23 @@ function updateViewAvailability() {
   // for the overwhelming majority of units. Różnica/%kobiet/%mężczyzn all
   // handle a zero side correctly, so only the two ratio views are gated.
   const binaryOk = !isBinaryMeasure(VARIABLE_META[state.variable], state.measure);
+  // Kobiety/Mężczyźni only -- these two are exactly what %kobiet/%mężczyzn
+  // already show for such a measure, minus the "%" in the label. See
+  // isComplementaryShareMeasure; Różnica/Proporcje below stay untouched.
+  const valueIsShare = isComplementaryShareMeasure(meta, state.measure);
   for (const key of ["women", "men", "diff", "ratio", "ratioInverse"]) {
     const btn = document.querySelector(`#view-buttons button[data-view-key="${key}"]`);
     if (!btn) continue;
     const isRatio = key === "ratio" || key === "ratioInverse";
-    const enabled = key === "women" ? sexOk : sexOk && !womenOnly && (!isRatio || binaryOk);
+    const isSequential = key === "women" || key === "men";
+    const enabled =
+      (key === "women" ? sexOk : sexOk && !womenOnly && (!isRatio || binaryOk)) &&
+      !(isSequential && valueIsShare);
     btn.disabled = !enabled;
     btn.title = enabled
       ? ""
+      : isSequential && valueIsShare
+      ? t("gate_value_is_share")
       : womenOnly
       ? t("gate_women_only")
       : isRatio && sexOk && !binaryOk
@@ -3321,7 +3356,25 @@ function updateViewAvailability() {
   // disabling condition can't be added above without this fallback noticing.
   const currentBtn = document.querySelector(`#view-buttons button[data-view-key="${state.view}"]`);
   if (currentBtn && currentBtn.disabled) {
-    state.view = totalOk ? "total" : "women";
+    // "women" used to be a safe last resort (it was only ever disabled
+    // together with every other sex view, where nothing else would do
+    // either), but a complementaryShares measure disables it while leaving
+    // five views live -- so fall through to the variable's own preferred
+    // view, then to whatever is actually clickable, rather than parking
+    // state.view on a disabled button.
+    const enabled = (key) => {
+      const b = document.querySelector(`#view-buttons button[data-view-key="${key}"]`);
+      return !!b && !b.disabled;
+    };
+    const preferred = defaultView(state.variable);
+    const firstEnabled = [...document.querySelectorAll("#view-buttons button")].find((b) => !b.disabled);
+    state.view = totalOk
+      ? "total"
+      : enabled(preferred)
+      ? preferred
+      : firstEnabled
+      ? firstEnabled.dataset.viewKey
+      : "women";
     [...document.querySelectorAll("#view-buttons button")].forEach((b) =>
       b.classList.toggle("active", b.dataset.viewKey === state.view)
     );

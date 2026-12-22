@@ -14,6 +14,13 @@
 //     future ones like liceum pupil counts or population 25-34 will.
 //   hasTotal: false (on an ageGroup/measure option) -- marks slices whose
 //     combined-sexes total can't be derived; disables "Ogółem" there.
+//   complementaryShares: true (on a measure option) -- the measure's k and m
+//     are already two shares of one whole, summing to 100 (krs's "Średnio w
+//     spółce"). Enables %kobiet/%mężczyzn even though the key ends "_udzial"
+//     (isRateMeasure would otherwise disable them), and disables Kobiety/
+//     Mężczyźni, which for such a measure paint the identical map under a
+//     label that doesn't say the number is a percentage. Resolved by
+//     isComplementaryShareMeasure() in app.js.
 //   sexScope: "women" -- for a variable that ONLY conceptually exists for
 //     one sex (e.g. a screening program covering only women), not merely
 //     one where the other sex's data happens to be missing. Forces every
@@ -1183,9 +1190,10 @@ const VARIABLE_META = {
     ageGroups: [{ key: "wlasciciele", label: "Właściciele" }],
     measures: [
       { key: "liczba", label: "Wszystkie osoby", unit: "osób" },
-      // Ogółem would be a constant 100 (the two sexes' mean firm shares sum
-      // to 1 by construction), so it is disabled rather than shown.
-      { key: "sredni_udzial", label: "Średnio w spółce", unit: "%", hasTotal: false },
+      // Ogółem would be a constant 100 (the two sexes' mean company shares
+      // sum to 1 by construction), so it is disabled rather than shown --
+      // and that same property is what complementaryShares declares.
+      { key: "sredni_udzial", label: "Średnio w spółce", unit: "%", hasTotal: false, complementaryShares: true },
     ],
     sharesMeaningful: true,
   },
@@ -1211,9 +1219,10 @@ const VARIABLE_META = {
     ageGroups: [{ key: "zarzady", label: "Członkowie zarządu" }],
     measures: [
       { key: "liczba", label: "Wszystkie osoby", unit: "osób" },
-      // Ogółem would be a constant 100 (the two sexes' mean firm shares sum
-      // to 1 by construction), so it is disabled rather than shown.
-      { key: "sredni_udzial", label: "Średnio w spółce", unit: "%", hasTotal: false },
+      // Ogółem would be a constant 100 (the two sexes' mean company shares
+      // sum to 1 by construction), so it is disabled rather than shown --
+      // and that same property is what complementaryShares declares.
+      { key: "sredni_udzial", label: "Średnio w spółce", unit: "%", hasTotal: false, complementaryShares: true },
     ],
     sharesMeaningful: true,
   },
