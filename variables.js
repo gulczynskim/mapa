@@ -1171,9 +1171,9 @@ const VARIABLE_META = {
       "Udział kobiet wśród właścicieli spółek zarejestrowanych w Krajowym Rejestrze Sądowym, stan " +
       "na 2023 r.\n" +
       "\"Wszystkie osoby\" to liczba właścicieli w powiecie – widok \"% kobiet\" pokazuje wtedy udział " +
-      "kobiet wśród wszystkich tych osób, przy czym osoba powiązana z firmami w kilku powiatach " +
-      "liczy się w każdym z nich. \"Średnio w firmie\" to średnia z udziałów kobiet w " +
-      "poszczególnych firmach, więc każda firma waży tyle samo niezależnie od liczby właścicieli.\n" +
+      "kobiet wśród wszystkich tych osób, przy czym osoba powiązana ze spółkami w kilku powiatach " +
+      "liczy się w każdym z nich. \"Średnio w spółce\" to średnia z udziałów kobiet w " +
+      "poszczególnych spółkach, więc każda spółka waży tyle samo niezależnie od liczby właścicieli.\n" +
       "Dane obejmują spółki wpisane do KRS, a więc nie jednoosobową działalność gospodarczą.",
     source: "Krajowy Rejestr Sądowy (KRS), opracowanie: Paweł Charasz (Chinese University of Hong Kong, Shenzhen)",
     accessNote:
@@ -1185,7 +1185,7 @@ const VARIABLE_META = {
       { key: "liczba", label: "Wszystkie osoby", unit: "osób" },
       // Ogółem would be a constant 100 (the two sexes' mean firm shares sum
       // to 1 by construction), so it is disabled rather than shown.
-      { key: "sredni_udzial", label: "Średnio w firmie", unit: "%", hasTotal: false },
+      { key: "sredni_udzial", label: "Średnio w spółce", unit: "%", hasTotal: false },
     ],
     sharesMeaningful: true,
   },
@@ -1199,9 +1199,9 @@ const VARIABLE_META = {
       "Udział kobiet wśród członków zarządów spółek zarejestrowanych w Krajowym Rejestrze Sądowym, stan " +
       "na 2023 r.\n" +
       "\"Wszystkie osoby\" to liczba członków zarządów w powiecie – widok \"% kobiet\" pokazuje wtedy udział " +
-      "kobiet wśród wszystkich tych osób, przy czym osoba powiązana z firmami w kilku powiatach " +
-      "liczy się w każdym z nich. \"Średnio w firmie\" to średnia z udziałów kobiet w " +
-      "poszczególnych firmach, więc każda firma waży tyle samo niezależnie od liczby członków zarządów.\n" +
+      "kobiet wśród wszystkich tych osób, przy czym osoba powiązana ze spółkami w kilku powiatach " +
+      "liczy się w każdym z nich. \"Średnio w spółce\" to średnia z udziałów kobiet w " +
+      "poszczególnych spółkach, więc każda spółka waży tyle samo niezależnie od liczby członków zarządów.\n" +
       "Dane obejmują spółki wpisane do KRS, a więc nie jednoosobową działalność gospodarczą.",
     source: "Krajowy Rejestr Sądowy (KRS), opracowanie: Paweł Charasz (Chinese University of Hong Kong, Shenzhen)",
     accessNote:
@@ -1213,7 +1213,7 @@ const VARIABLE_META = {
       { key: "liczba", label: "Wszystkie osoby", unit: "osób" },
       // Ogółem would be a constant 100 (the two sexes' mean firm shares sum
       // to 1 by construction), so it is disabled rather than shown.
-      { key: "sredni_udzial", label: "Średnio w firmie", unit: "%", hasTotal: false },
+      { key: "sredni_udzial", label: "Średnio w spółce", unit: "%", hasTotal: false },
     ],
     sharesMeaningful: true,
   },
