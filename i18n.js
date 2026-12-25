@@ -183,6 +183,7 @@ const STRINGS = {
     gate_no_sex_breakdown: "Ta zmienna nie ma danych w podziale na płeć -- dostępne jest tylko Ogółem",
     gate_shares_not_applicable: "Dostępne tylko dla zmiennych liczebnościowych (np. liczba uczniów), nie dla wskaźników i wyników",
     gate_value_is_share: "Ta miara sama jest udziałem kobiet i mężczyzn -- te same wartości pokazują widoki % kobiet / % mężczyzn",
+    gate_total_only: "Ta miara nie dotyczy kobiet ani mężczyzn osobno -- dostępny jest tylko widok Ogółem",
 
     // PNG/SVG/GIF export captions -- only reachable by actually downloading
     // an exported image, not visible in the live UI. export_scale_prefix is
@@ -357,6 +358,7 @@ const STRINGS = {
     gate_no_sex_breakdown: "This variable has no breakdown by sex -- only Total is available",
     gate_shares_not_applicable: "Only available for headcount variables (e.g. number of pupils), not for rates or scores",
     gate_value_is_share: "This measure is itself a women/men share -- the % women / % men views show the very same values",
+    gate_total_only: "This measure is not about women or men separately -- only the Total view is available",
 
     // See the pl block's comment above -- English needs no separate
     // gendered-adjective form, so export_scale_prefix + scale_linear/

@@ -929,13 +929,16 @@ const VARIABLE_META_EN = {
     unit: "people",
     agegroupLabel: "Role",
     meaning:
-      "Share of women among owners of companies registered in the National Court Register (KRS), " +
+      "Women and men among the owners of companies registered in the National Court Register (KRS), " +
       "as of 2023.\n" +
       "\"All individuals\" is the number of owners in the county -- the \"% women\" view then " +
       "shows the share of women among all of them, with a person linked to companies in several " +
       "counties counted in each. \"Average within a company\" is the mean of the female " +
       "shares across individual companies, so every company carries the same weight regardless of " +
       "how many owners it has.\n" +
+      "The \"no women\" and \"no men\" measures are the percentage of companies with not a single " +
+      "woman, or not a single man, among their owners. In the remaining companies the owners " +
+      "include both women and men.\n" +
       "The data covers companies entered in the KRS, so not sole proprietorships.",
     source: "National Court Register (KRS), compiled by Paweł Charasz (Chinese University of Hong Kong, Shenzhen)",
     accessNote:
@@ -945,6 +948,8 @@ const VARIABLE_META_EN = {
     measures: {
       liczba: { label: "All individuals", unit: "people" },
       sredni_udzial: { label: "Average within a company", unit: "%" },
+      spolki_bez_kobiet: { label: "% of companies with no women among owners", unit: "%" },
+      spolki_bez_mezczyzn: { label: "% of companies with no men among owners", unit: "%" },
     },
   },
   krs_zarzady: {
@@ -952,13 +957,16 @@ const VARIABLE_META_EN = {
     unit: "people",
     agegroupLabel: "Role",
     meaning:
-      "Share of women among management board members of companies registered in the National Court Register (KRS), " +
+      "Women and men on the management boards of companies registered in the National Court Register (KRS), " +
       "as of 2023.\n" +
       "\"All individuals\" is the number of management board members in the county -- the \"% women\" view then " +
       "shows the share of women among all of them, with a person linked to companies in several " +
       "counties counted in each. \"Average within a company\" is the mean of the female " +
       "shares across individual companies, so every company carries the same weight regardless of " +
       "how many management board members it has.\n" +
+      "The \"no women\" and \"no men\" measures are the percentage of companies with not a single " +
+      "woman, or not a single man, on their management board. In the remaining companies the " +
+      "board includes both women and men.\n" +
       "The data covers companies entered in the KRS, so not sole proprietorships.",
     source: "National Court Register (KRS), compiled by Paweł Charasz (Chinese University of Hong Kong, Shenzhen)",
     accessNote:
@@ -968,6 +976,8 @@ const VARIABLE_META_EN = {
     measures: {
       liczba: { label: "All individuals", unit: "people" },
       sredni_udzial: { label: "Average within a company", unit: "%" },
+      spolki_bez_kobiet: { label: "% of companies with no women on the board", unit: "%" },
+      spolki_bez_mezczyzn: { label: "% of companies with no men on the board", unit: "%" },
     },
   },
 };

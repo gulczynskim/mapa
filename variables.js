@@ -21,6 +21,12 @@
 //     Mężczyźni, which for such a measure paint the identical map under a
 //     label that doesn't say the number is a percentage. Resolved by
 //     isComplementaryShareMeasure() in app.js.
+//   totalOnly: true (on a measure option) -- the measure describes the unit
+//     itself rather than either sex (krs's "Spółki bez kobiet": a share of
+//     a powiat's companies, not a quantity women have a value for). Stored
+//     under t with k and m null, and leaves "Ogółem" as the only view, so
+//     the sex comparisons read as not applicable rather than as empty.
+//     Resolved by isTotalOnlyMeasure() in app.js.
 //   sexScope: "women" -- for a variable that ONLY conceptually exists for
 //     one sex (e.g. a screening program covering only women), not merely
 //     one where the other sex's data happens to be missing. Forces every
@@ -1175,12 +1181,15 @@ const VARIABLE_META = {
     file: "data/krs.json",
     agegroupLabel: "Rola",
     meaning:
-      "Udział kobiet wśród właścicieli spółek zarejestrowanych w Krajowym Rejestrze Sądowym, stan " +
-      "na 2023 r.\n" +
+      "Kobiety i mężczyźni wśród właścicieli spółek zarejestrowanych w Krajowym Rejestrze Sądowym, " +
+      "stan na 2023 r.\n" +
       "\"Wszystkie osoby\" to liczba właścicieli w powiecie – widok \"% kobiet\" pokazuje wtedy udział " +
       "kobiet wśród wszystkich tych osób, przy czym osoba powiązana ze spółkami w kilku powiatach " +
       "liczy się w każdym z nich. \"Średnio w spółce\" to średnia z udziałów kobiet w " +
       "poszczególnych spółkach, więc każda spółka waży tyle samo niezależnie od liczby właścicieli.\n" +
+      "Miary \"bez kobiet\" i \"bez mężczyzn\" to odsetek spółek, w których wśród właścicieli nie " +
+      "ma ani jednej kobiety albo ani jednego mężczyzny. W pozostałych spółkach właścicielami są " +
+      "zarówno kobiety, jak i mężczyźni.\n" +
       "Dane obejmują spółki wpisane do KRS, a więc nie jednoosobową działalność gospodarczą.",
     source: "Krajowy Rejestr Sądowy (KRS), opracowanie: Paweł Charasz (Chinese University of Hong Kong, Shenzhen)",
     accessNote:
@@ -1194,6 +1203,12 @@ const VARIABLE_META = {
       // sum to 1 by construction), so it is disabled rather than shown --
       // and that same property is what complementaryShares declares.
       { key: "sredni_udzial", label: "Średnio w spółce", unit: "%", hasTotal: false, complementaryShares: true },
+      // A property of a company, not of either sex -- stored under t alone,
+      // so Ogółem is the only view that can say anything (totalOnly). The
+      // two are NOT complements: a powiat's pair sums to roughly 63, the
+      // rest being spółki with both sexes in the role.
+      { key: "spolki_bez_kobiet", label: "% spółek bez kobiet wśród właścicieli", unit: "%", totalOnly: true },
+      { key: "spolki_bez_mezczyzn", label: "% spółek bez mężczyzn wśród właścicieli", unit: "%", totalOnly: true },
     ],
     sharesMeaningful: true,
   },
@@ -1204,12 +1219,15 @@ const VARIABLE_META = {
     file: "data/krs.json",
     agegroupLabel: "Rola",
     meaning:
-      "Udział kobiet wśród członków zarządów spółek zarejestrowanych w Krajowym Rejestrze Sądowym, stan " +
-      "na 2023 r.\n" +
+      "Kobiety i mężczyźni w zarządach spółek zarejestrowanych w Krajowym Rejestrze Sądowym, " +
+      "stan na 2023 r.\n" +
       "\"Wszystkie osoby\" to liczba członków zarządów w powiecie – widok \"% kobiet\" pokazuje wtedy udział " +
       "kobiet wśród wszystkich tych osób, przy czym osoba powiązana ze spółkami w kilku powiatach " +
       "liczy się w każdym z nich. \"Średnio w spółce\" to średnia z udziałów kobiet w " +
       "poszczególnych spółkach, więc każda spółka waży tyle samo niezależnie od liczby członków zarządów.\n" +
+      "Miary \"bez kobiet\" i \"bez mężczyzn\" to odsetek spółek, w których zarządzie nie ma ani " +
+      "jednej kobiety albo ani jednego mężczyzny. W pozostałych spółkach w zarządzie są zarówno " +
+      "kobiety, jak i mężczyźni.\n" +
       "Dane obejmują spółki wpisane do KRS, a więc nie jednoosobową działalność gospodarczą.",
     source: "Krajowy Rejestr Sądowy (KRS), opracowanie: Paweł Charasz (Chinese University of Hong Kong, Shenzhen)",
     accessNote:
@@ -1223,6 +1241,12 @@ const VARIABLE_META = {
       // sum to 1 by construction), so it is disabled rather than shown --
       // and that same property is what complementaryShares declares.
       { key: "sredni_udzial", label: "Średnio w spółce", unit: "%", hasTotal: false, complementaryShares: true },
+      // A property of a company, not of either sex -- stored under t alone,
+      // so Ogółem is the only view that can say anything (totalOnly). The
+      // two are NOT complements: a powiat's pair sums to roughly 63, the
+      // rest being spółki with both sexes in the role.
+      { key: "spolki_bez_kobiet", label: "% spółek bez kobiet w zarządzie", unit: "%", totalOnly: true },
+      { key: "spolki_bez_mezczyzn", label: "% spółek bez mężczyzn w zarządzie", unit: "%", totalOnly: true },
     ],
     sharesMeaningful: true,
   },

@@ -2335,7 +2335,16 @@ function exportFeatureParts() {
     const ms = meta.measures.find((o) => o.key === state.measure);
     if (ms) parts.push(ms.label);
   }
-  parts.push(view.label, meta.source);
+  // Same rule the two dimensions above already follow: name it only where
+  // there was a choice to make. A totalOnly measure offers Ogółem and
+  // nothing else, and its own label already says what the number is, so
+  // "% spółek bez kobiet w zarządzie · Ogółem" just pads the subtitle.
+  // Deliberately keyed on the flag rather than on "only one view applies",
+  // which would also strip Kobiety from the women-only variables
+  // (mammografia, cytologia, absencje's pregnancy chapter) -- there the
+  // view label is the only thing saying whose number it is.
+  if (!isTotalOnlyMeasure(meta, state.measure)) parts.push(view.label);
+  parts.push(meta.source);
   return parts;
 }
 
@@ -3104,7 +3113,19 @@ function isComplementaryShareMeasure(meta, measure) {
   return meta.measures.find((o) => o.key === measure)?.complementaryShares === true;
 }
 
+// A measure describing the mapped unit itself rather than either sex (krs's
+// "Spółki bez kobiet": what share of a powiat's companies have no women
+// among their owners -- a fact about companies, not a number women have).
+// k and m are null in the data, so every sex view would render "brak
+// danych" everywhere; saying "not applicable" with a disabled button is the
+// honest version of that, and leaves Ogółem as the only view. Distinct from
+// sexScope: "women", where Kobiety IS the meaningful view.
+function isTotalOnlyMeasure(meta, measure) {
+  return meta.measures.find((o) => o.key === measure)?.totalOnly === true;
+}
+
 function canShowShares(meta, measure) {
+  if (isTotalOnlyMeasure(meta, measure)) return false;
   if (isComplementaryShareMeasure(meta, measure)) return true;
   return meta.sharesMeaningful === true && !isRateMeasure(measure);
 }
@@ -3146,6 +3167,8 @@ function applicableViewKeys(variable, meta, ageGroup, measure) {
   // Superseded by shareWomen/shareMen, which show the same numbers with a
   // label that says they are percentages -- see isComplementaryShareMeasure.
   const valueIsShare = isComplementaryShareMeasure(meta, measure);
+  // Nothing but Ogółem can say anything about such a measure.
+  if (isTotalOnlyMeasure(meta, measure)) return totalOk ? ["total"] : [];
   return Object.keys(VIEWS).filter((key) => {
     if (key === "total") return totalOk && !womenOnly;
     // A one-sex slice makes these constant (100% / 0%) rather than
@@ -3314,6 +3337,9 @@ function updateViewAvailability() {
   // already show for such a measure, minus the "%" in the label. See
   // isComplementaryShareMeasure; Różnica/Proporcje below stay untouched.
   const valueIsShare = isComplementaryShareMeasure(meta, state.measure);
+  // Not about either sex at all -- every one of these five goes off, and so
+  // do the two share views below. See isTotalOnlyMeasure.
+  const totalOnly = isTotalOnlyMeasure(meta, state.measure);
   for (const key of ["women", "men", "diff", "ratio", "ratioInverse"]) {
     const btn = document.querySelector(`#view-buttons button[data-view-key="${key}"]`);
     if (!btn) continue;
@@ -3321,10 +3347,13 @@ function updateViewAvailability() {
     const isSequential = key === "women" || key === "men";
     const enabled =
       (key === "women" ? sexOk : sexOk && !womenOnly && (!isRatio || binaryOk)) &&
-      !(isSequential && valueIsShare);
+      !(isSequential && valueIsShare) &&
+      !totalOnly;
     btn.disabled = !enabled;
     btn.title = enabled
       ? ""
+      : totalOnly
+      ? t("gate_total_only")
       : isSequential && valueIsShare
       ? t("gate_value_is_share")
       : womenOnly
@@ -3347,7 +3376,13 @@ function updateViewAvailability() {
     const btn = document.querySelector(`#view-buttons button[data-view-key="${key}"]`);
     if (!btn) continue;
     btn.disabled = !sharesOk;
-    btn.title = sharesOk ? "" : womenOnly ? t("gate_women_only") : t("gate_shares_not_applicable");
+    btn.title = sharesOk
+      ? ""
+      : totalOnly
+      ? t("gate_total_only")
+      : womenOnly
+      ? t("gate_women_only")
+      : t("gate_shares_not_applicable");
   }
 
   // Read back off the DOM rather than re-deriving which of the three

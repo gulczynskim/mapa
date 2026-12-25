@@ -7,13 +7,17 @@ Paweł Charasz (Chinese University of Hong Kong, Shenzhen). KRS covers
 registered companies, so sole proprietorships (CEIDG) are out of scope.
 
 Two populations, owners and management board members, each with a headcount
-split by sex and a firm-level average:
+split by sex, a company-level average, and two single-sex-company shares:
 
   owners_powiat / owners_female_powiat   headcount in the powiat
   execs_powiat  / execs_female_powiat
-  mean_share_owners_female               mean over FIRMS of each firm's
-  mean_share_execs_female                female share -- every firm weighs
+  mean_share_owners_female               mean over COMPANIES of each one's
+  mean_share_execs_female                female share -- every company weighs
                                          the same regardless of its size
+  share_firms_no_women_owners            share of the powiat's companies with
+  share_firms_no_men_owners              nobody of that sex in the role at
+  share_firms_no_women_execs             all
+  share_firms_no_men_execs
 
 The file's own share_owners_female_powiat / share_execs_female_powiat are
 deliberately NOT emitted: they are exactly female/total (verified to 1.5e-08
@@ -34,6 +38,15 @@ The measure key "sredni_udzial" ends in "_udzial" on purpose: isRateMeasure()
 view. The headcount measure keeps them, and that is where the pooled share
 comes from.
 
+The two single-sex-company shares are stored under t alone, with k and m
+null: "share of companies with no women on the board" is one number about
+companies, not a quantity any one sex has a value for, so Kobiety/Różnica/
+Proporcja/%kobiet would all be meaningless rather than merely empty. The
+measures carry totalOnly: true in variables.js, which leaves "Ogółem" as
+the only view. Note they do NOT complement each other -- a powiat's
+no-women and no-men shares sum to roughly 0.63 for owners, the rest being
+companies with both sexes in the role.
+
 Men are derived as total minus women. That holds only if the headcounts
 count natural persons alone; a management board member must be one by law
 (art. 18 KSH), and the owner and board female shares differ by a median of
@@ -50,12 +63,26 @@ OUT_DIR = "../data"
 OUT_PATH = os.path.join(OUT_DIR, "krs.json")
 YEAR = "2023"
 
-# ageGroup key -> (headcount total column, headcount female column,
-#                  firm-average column)
+# ageGroup key -> source column for each measure this population emits.
 POPULATIONS = {
-    "wlasciciele": ("owners_powiat", "owners_female_powiat", "mean_share_owners_female"),
-    "zarzady": ("execs_powiat", "execs_female_powiat", "mean_share_execs_female"),
+    "wlasciciele": {
+        "total": "owners_powiat",
+        "female": "owners_female_powiat",
+        "mean_share": "mean_share_owners_female",
+        "no_women": "share_firms_no_women_owners",
+        "no_men": "share_firms_no_men_owners",
+    },
+    "zarzady": {
+        "total": "execs_powiat",
+        "female": "execs_female_powiat",
+        "mean_share": "mean_share_execs_female",
+        "no_women": "share_firms_no_women_execs",
+        "no_men": "share_firms_no_men_execs",
+    },
 }
+
+# measure key in the output <- role in POPULATIONS above.
+SINGLE_SEX_MEASURES = {"spolki_bez_kobiet": "no_women", "spolki_bez_mezczyzn": "no_men"}
 
 
 def load_official_teryt():
@@ -73,7 +100,7 @@ def main():
         raise SystemExit(f"missing {src}")
 
     frame = pd.read_stata(src)
-    expected = {"teryt_powiat", *(c for cols in POPULATIONS.values() for c in cols)}
+    expected = {"teryt_powiat", *(c for cols in POPULATIONS.values() for c in cols.values())}
     missing = expected - set(frame.columns)
     if missing:
         raise SystemExit(f"{os.path.basename(src)}: missing columns {sorted(missing)}")
@@ -91,7 +118,8 @@ def main():
         seen.add(teryt)
 
         year_slot = out.setdefault(teryt, {}).setdefault(YEAR, {})
-        for age_group, (total_col, female_col, mean_col) in POPULATIONS.items():
+        for age_group, cols in POPULATIONS.items():
+            total_col, female_col, mean_col = cols["total"], cols["female"], cols["mean_share"]
             total, female = row[total_col], row[female_col]
             if pd.isna(total) or pd.isna(female):
                 raise SystemExit(f"{teryt}: missing headcount in {total_col}/{female_col}")
@@ -115,6 +143,27 @@ def main():
                 "m": round(100.0 - k, 2),
                 "k": k,
             }
+
+            for measure, role in SINGLE_SEX_MEASURES.items():
+                col = cols[role]
+                value = row[col]
+                if pd.isna(value):
+                    raise SystemExit(f"{teryt}: missing {col}")
+                if not 0.0 <= float(value) <= 1.0:
+                    raise SystemExit(f"{teryt}: {col} ({value}) is not a proportion in [0, 1]")
+                year_slot[f"{age_group}__{measure}"] = {
+                    "t": round(float(value) * 100, 2),
+                    "m": None,
+                    "k": None,
+                }
+            # Every company is in at most one of the two groups (a company
+            # with no women and no men in the role would have nobody in it),
+            # so overlapping shares mean the source changed shape.
+            both = float(row[cols["no_women"]]) + float(row[cols["no_men"]])
+            if both > 1.0 + 1e-9:
+                raise SystemExit(
+                    f"{teryt}: {cols['no_women']} + {cols['no_men']} = {both:.4f} exceeds 1"
+                )
 
     if len(seen) != len(official):
         raise SystemExit(f"{len(seen)} powiaty in source, expected {len(official)}")
